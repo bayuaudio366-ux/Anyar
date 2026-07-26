@@ -1,0 +1,189 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Indo Hub",
+    LoadingTitle = "Indo Hub",
+    LoadingSubtitle = "Loading...",
+    ConfigurationSaving = {
+        Enabled = false
+    },
+    KeySystem = false
+})
+
+local Main = Window:CreateTab("Main", 4483362458)
+local Tempat = Window:CreateTab("Tempat", 4483362458)
+local Misc = Window:CreateTab("Misc", 4483362458)
+
+-- TELEPORT
+
+local function TeleportTo(Position)
+    local Character = LocalPlayer.Character
+    if Character then
+        Character:PivotTo(Position)
+    end
+end
+
+-- ANTI AFK
+
+Main:CreateToggle({
+    Name = "Anti AFK",
+    CurrentValue = false,
+    Callback = function(Value)
+        if Value then
+            Rayfield:Notify({
+                Title = "Anti AFK",
+                Content = "Anti AFK Aktif",
+                Duration = 3
+            })
+        else
+            Rayfield:Notify({
+                Title = "Anti AFK",
+                Content = "Anti AFK Nonaktif",
+                Duration = 3
+            })
+        end
+    end
+})
+
+-- AUTO KERJA
+
+local JobBrewog = CFrame.new(4021.779297, 23.301165, -415.372559)
+local TruckBrewog = CFrame.new(4005.444092, 23.243219, -367.170624)
+local Gudang1 = CFrame.new(4028.975098, 23.285540, -371.261627)
+local Gudang2 = CFrame.new(4019.540771, 35.910114, -362.828979)
+
+local AutoKerja = false
+local AutoKerjaRunning = false
+
+Main:CreateToggle({
+    Name = "Auto Kerja",
+    CurrentValue = false,
+    Callback = function(Value)
+        AutoKerja = Value
+
+        if not AutoKerja or AutoKerjaRunning then
+            return
+        end
+
+        AutoKerjaRunning = true
+
+        task.spawn(function()
+            while AutoKerja do
+
+                TeleportTo(JobBrewog)
+                task.wait(1.2)
+
+                if not AutoKerja then break end
+
+                TeleportTo(TruckBrewog)
+                task.wait(1.2)
+
+                for i = 1,5 do
+                    if not AutoKerja then break end
+
+                    TeleportTo(TruckBrewog)
+                    task.wait(1.2)
+
+                    if not AutoKerja then break end
+
+                    TeleportTo(Gudang1)
+                    task.wait(1.2)
+                end
+
+                if not AutoKerja then break end
+
+                TeleportTo(TruckBrewog)
+                task.wait(1.2)
+
+                if not AutoKerja then break end
+
+                TeleportTo(Gudang2)
+                task.wait(1.2)
+
+            end
+
+            AutoKerjaRunning = false
+        end)
+    end
+})
+
+-- TEMPAT
+
+local Locations = {
+    {"Jual Lighting",4017.47,23.45,184.40},
+    {"Jual Genset",4436.59,23.04,138.14},
+    {"Jual Rigging",3106.39,24.56,407.38},
+    {"Jual Power",4070.41,22.91,-1489.59},
+    {"Markas Tiongkok Gank",4030.17,23.20,-1130.37},
+    {"Markas Brewog",4024.63,23.30,-405.99},
+    {"Dealer",4024.46,23.82,-2263.77},
+    {"Toko Uap",3725.36,23.38,191.00},
+    {"Toko NGK",3197.97,23.38,481.04},
+    {"Toko 3D",4500.15,23.39,168.29},
+    {"Toko Maxgen",3086.92,23.86,19.30},
+    {"Toko Parathel Pusat",2521.11,24.02,611.48},
+    {"Toko Wijaya",2312.24,23.14,169.10},
+    {"Bank",4648.30,23.57,-1310.59}
+}
+
+for _, Location in ipairs(Locations) do
+    Tempat:CreateButton({
+        Name = Location[1],
+        Callback = function()
+            TeleportTo(CFrame.new(Location[2], Location[3], Location[4]))
+        end
+    })
+end
+
+-- MISC
+
+Misc:CreateButton({
+    Name = "Low Graphics",
+    Callback = function()
+
+        pcall(function()
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+        end)
+
+        Rayfield:Notify({
+            Title = "Low Graphics",
+            Content = "Low Graphics Aktif",
+            Duration = 3
+        })
+
+    end
+})
+
+Misc:CreateButton({
+    Name = "Boost FPS",
+    Callback = function()
+
+        for _, Object in ipairs(workspace:GetDescendants()) do
+            pcall(function()
+                if Object:IsA("ParticleEmitter")
+                or Object:IsA("Trail")
+                or Object:IsA("Smoke")
+                or Object:IsA("Fire")
+                or Object:IsA("Sparkles") then
+                    Object.Enabled = false
+                end
+            end)
+        end
+
+        Rayfield:Notify({
+            Title = "Boost FPS",
+            Content = "Efek visual dimatikan!",
+            Duration = 3
+        })
+
+    end
+})
+
+Rayfield:Notify({
+    Title = "Indo Hub",
+    Content = "Main + Tempat + Misc berhasil dimuat!",
+    Duration = 5
+})
